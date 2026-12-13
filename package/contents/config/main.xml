@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="FillMode" type="Int">
+      <label>How the picture is placed: 0 crops it to fill the screen, 1 fits the whole picture</label>
+      <default>0</default>
+    </entry>
+    <entry name="SouthernSeasons" type="Bool">
+      <label>Draw the seasons and the moon as seen from the southern hemisphere</label>
+      <default>false</default>
+    </entry>
+  </group>
+
+</kcfg>

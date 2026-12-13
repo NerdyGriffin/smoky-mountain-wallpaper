@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "NerdyGriffin"
+            }
+        ],
+        "Category": "",
+        "Description": "A cozy pixel-art Tennessee mountain forest whose sky follows the clock, with the real moon phase and the four seasons",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "net.nerdygriffin.smokymountain",
+        "License": "MIT",
+        "Name": "Smoky Mountain",
+        "Version": "0.8.0",
+        "Website": "https://github.com/NerdyGriffin/claude-plugins/tree/main/plugins/smoky-mountain-backdrop"
+    },
+    "Keywords": "",
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
