@@ -9,7 +9,7 @@ This is a port of [smoky-mountain-backdrop](https://github.com/NerdyGriffin/clau
 - The sun rises on the left at 6:00, stands top center at 12:00 and sets on the right at 18:00. The moon takes the same path through the night, in tonight's real phase.
 - The sky, ridges and clouds blend from night through twilight, sunrise and golden hour to full day, and back in the evening. Stars, fireflies and the cabin's lamp fade in as it gets dark.
 - The land follows the calendar: blossom in spring, deep green in summer, red and gold in autumn, snow in winter.
-- It redraws once a minute, on the minute, and clouds, mist, smoke, snow and the like move a little each time. Each redraw is one still picture scaled up unsmoothed, so it costs next to nothing.
+- Clouds, mist, snow, leaves, smoke, twinkling stars and fireflies all move on one beat, a whole picture-pixel at a time, checked on every frame of the screen. The picture is a stack of up to sixty small layers that the graphics card moves about, and each layer is drawn again at most once a minute. With animation off, it is one still picture redrawn once a minute, on the minute.
 - Clouds, stars and fireflies land in new places each time Plasma starts.
 
 ## Install
@@ -35,12 +35,13 @@ kpackagetool6 --type Plasma/Wallpaper --remove net.nerdygriffin.smokymountain
 ## Settings
 
 - **Positioning**: crop the picture to fill the screen (the default), or fit the whole picture. The picture is 32:9, so a narrower screen crops its sides.
+- **Motion**: untick **Animate the scene** for a still picture that changes once a minute. **Speed** sets how fast things drift and fall when animated: 1 is the scene's own pace, a cloud moving one picture-pixel a minute; the default is 30.
 - **Seasons and moon**: tick **Southern hemisphere** to shift the seasons by half a year and light the moon from the other side.
 
 ## How it is put together
 
-- `package/contents/ui/scene.mjs` is the shared scene, [`scenes/smoky-mountain/scene.js`](https://github.com/NerdyGriffin/claude-plugins/tree/main/scenes/smoky-mountain), unchanged apart from its name (QML loads a module only from a `.mjs` file). This copy is version 0.8.0, from commit `a0577c7`. To update, copy the new file over it and run `./install.sh`. Do not edit it here: anything the wallpaper needs goes into the scene as an option.
-- `package/contents/ui/main.qml` asks the scene for the picture each minute and shows it. The picture is 534×150 (32:9); a narrower screen shows its middle.
+- `package/contents/ui/scene.mjs` is the shared scene, [`scenes/smoky-mountain/scene.js`](https://github.com/NerdyGriffin/claude-plugins/tree/main/scenes/smoky-mountain), unchanged apart from its name (QML loads a module only from a `.mjs` file). This copy is version 0.10.0, from commit `99b4b0d`. To update, copy the new file over it and run `./install.sh`. Do not edit it here: anything the wallpaper needs goes into the scene as an option.
+- `package/contents/ui/main.qml` asks the scene for the picture and shows it: as layers once a minute when animating (`layers()`), placing each on every frame with the scene's `place()`, or as one whole picture each minute when still (`frame()`). The picture is 534×150 (32:9); a narrower screen shows its middle.
 
 ## License
 
