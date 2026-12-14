@@ -14,7 +14,7 @@
 // a scene with its own seed, hemisphere or way of writing colors.
 
 /** This file's version, the same wherever it has been copied. */
-export const VERSION = '0.10.0'
+export const VERSION = '0.10.2'
 
 const W = 534
 /** The picture's size in its own units: hosts scale it up without smoothing. */
@@ -757,9 +757,12 @@ export function create(options = {}) {
   // Kept as a distance and an angle from that middle: a whole disc of them, of which the
   // part above the hills shows at any one time.
   const STAR_TINTS = ['#ffffff', '#dfe6ff', '#fff2c8']
-  const STAR_REACH = 280
+  // one star for about this many square units of sky
+  const STAR_EVERY = 320
+  // the sky's rows: stars show above this one
+  const STAR_FLOOR = 64
   // how bright a twinkling star is drawn for its minute, against 1 for the rest
-  const TWINKLE = 0.55
+  const TWINKLE = 0.75
   // how dark it still is when the last star goes out: the darkness of the 6:00 look
   const STARS_OUT = 0.15
   const ARC_TOP = 62
@@ -794,9 +797,18 @@ export function create(options = {}) {
     return [Math.round(W / 2 - ARC * Math.cos(a)), Math.round(ARC_TOP - ARC_RISE * Math.sin(a)), Math.sin(a)]
   }
 
+  // The disc reaches the sky's top corners, the farthest a star in view can be from the
+  // middle: half the width across, and the sky's height up, which is further on the disc
+  // than it looks as the stars' paths are flattened like the arc. There are as many
+  // stars as fill the disc at one for every `STAR_EVERY` square units as drawn.
+  const STAR_SQUASH = ARC_RISE / ARC
+  const STAR_REACH = Math.ceil(Math.sqrt((W / 2) * (W / 2) + (ARC_TOP / STAR_SQUASH) * (ARC_TOP / STAR_SQUASH))) + 1
+  const STAR_COUNT = Math.round((Math.PI * STAR_REACH * STAR_REACH * STAR_SQUASH) / STAR_EVERY)
+  // from dice of their own, so that how many there are moves nothing else
+  const starRand = rng(SEED ^ 0x5741)
   const STARS = []
-  for (let i = 0; i < 425; i++) {
-    STARS.push([STAR_REACH * Math.sqrt(rand()), rand() * Math.PI * 2])
+  for (let i = 0; i < STAR_COUNT; i++) {
+    STARS.push([STAR_REACH * Math.sqrt(starRand()), starRand() * Math.PI * 2])
   }
 
   // Clouds, scattered afresh on every load along a loop longer than the picture is wide,
@@ -1137,8 +1149,8 @@ export function create(options = {}) {
       const turn = (2 * Math.PI * (m - SUNSET_MIN)) / 1440
       for (let k = 0; k < STARS.length; k++) {
         const sx = Math.round(W / 2 - STARS[k][0] * Math.cos(STARS[k][1] + turn))
-        const sy = Math.round(ARC_TOP - (ARC_RISE / ARC) * STARS[k][0] * Math.sin(STARS[k][1] + turn))
-        if (sx < 0 || sx >= W || sy < 0 || sy >= 64) {
+        const sy = Math.round(ARC_TOP - STAR_SQUASH * STARS[k][0] * Math.sin(STARS[k][1] + turn))
+        if (sx < 0 || sx >= W || sy < 0 || sy >= STAR_FLOOR) {
           continue
         }
         const dx = sx - x
