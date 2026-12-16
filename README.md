@@ -40,7 +40,7 @@ kpackagetool6 --type Plasma/Wallpaper --remove net.nerdygriffin.smokymountain
 
 ## How it is put together
 
-- `package/contents/ui/scene.mjs` is the shared scene, [`scenes/smoky-mountain/scene.js`](https://github.com/NerdyGriffin/claude-plugins/tree/main/scenes/smoky-mountain), unchanged apart from its name (QML loads a module only from a `.mjs` file). This copy is version 0.10.2, from commit `60c81cc`. To update, copy the new file over it and run `./install.sh`. Do not edit it here: anything the wallpaper needs goes into the scene as an option.
+- `package/contents/ui/scene` is the shared scene, a git submodule of [smoky-mountain-scene](https://github.com/NerdyGriffin/smoky-mountain-scene). Clone with `--recurse-submodules`, or let `./install.sh` fetch it. Dependabot opens a pull request for each new commit on its `main`; try that branch with `./install.sh` before merging. Do not edit the scene here: anything the wallpaper needs goes into the scene as an option.
 - `package/contents/ui/main.qml` asks the scene for the picture and shows it: as layers once a minute when animating (`layers()`), placing each on every frame with the scene's `place()`, or as one whole picture each minute when still (`frame()`). The picture is 534×150 (32:9); a narrower screen shows its middle.
 
 ## License

@@ -5,7 +5,7 @@
 import QtQuick
 import org.kde.plasma.plasmoid
 
-import "scene.mjs" as Scene
+import "scene/scene.mjs" as Scene
 
 WallpaperItem {
     id: root

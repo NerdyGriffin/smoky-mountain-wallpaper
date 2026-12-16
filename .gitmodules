@@ -1,0 +1,4 @@
+[submodule "package/contents/ui/scene"]
+	path = package/contents/ui/scene
+	url = https://github.com/NerdyGriffin/smoky-mountain-scene
+	branch = main
