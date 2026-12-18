@@ -5,10 +5,11 @@
     "items": ["Crop to fill the screen", "Fit the whole picture"],
     "text": "Positioning"
   },
-  "southern": {
-    "type": "checkbox",
-    "value": false,
-    "text": "Southern hemisphere"
+  "hemisphere": {
+    "type": "dropdown",
+    "value": 0,
+    "items": ["North", "South"],
+    "text": "Hemisphere"
   },
   "animate": {
     "type": "checkbox",

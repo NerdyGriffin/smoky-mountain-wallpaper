@@ -43,7 +43,7 @@ kpackagetool6 --type Plasma/Wallpaper --remove net.nerdygriffin.smokymountain
 
 Download a zip from the [latest release](https://github.com/NerdyGriffin/smoky-mountain-wallpaper/releases/latest), or [build both yourself](#building-the-windows-wallpapers).
 
-- **Lively Wallpaper**: drag `smoky-mountain-lively-<version>.zip` onto the Lively window, or choose **Add Wallpaper** and open it.
+- **Lively Wallpaper**: drag `smoky-mountain-lively-<version>.zip` onto the Lively window, or choose **Add Wallpaper** and open it. Lively keeps its own copy of a wallpaper's settings, so after updating to a version that changes them, reset them in the wallpaper's **Customise** panel.
 - **Wallpaper Engine**: unzip `smoky-mountain-wallpaper-engine-<version>.zip` into a new folder under `wallpaper_engine\projects\myprojects` in your Steam library, then restart Wallpaper Engine. It shows up among your installed wallpapers.
 
 Both apps pause the wallpaper by their own rules, such as when a game is full screen.
@@ -54,7 +54,7 @@ Every host offers the same four, in the wallpaper's own settings (Plasma's wallp
 
 - **Positioning**: crop the picture to fill the screen (the default), or fit the whole picture. The picture is 32:9, so a narrower screen crops its sides.
 - **Motion**: untick **Animate the scene** for a still picture that changes once a minute. **Speed** sets how fast things drift and fall when animated: 1 is the scene's own pace, a cloud moving one picture-pixel a minute; the default is 30.
-- **Seasons and moon**: tick **Southern hemisphere** to shift the seasons by half a year and light the moon from the other side.
+- **Hemisphere**: **North** (the default) or **South**, which shifts the seasons by half a year and lights the moon from the other side.
 
 ## How it is put together
 
@@ -70,7 +70,7 @@ pwsh windows/build.ps1
 
 This needs only PowerShell. It makes `dist/lively/` and `dist/wallpaper-engine/`, and a zip of each. The apps open the page from a file, where a browser loads no modules, so the build turns the scene's `scene.mjs` into a plain script, `scene.js`. Pushing a tag such as `v0.11.0` builds both zips and attaches them to a release.
 
-To look at the page in a browser, serve `dist/lively/` from a local web server and open `index.html`. `?at=2026-01-15T17:50` shows another moment, and `?fillMode=1`, `?southern=1`, `?animate=0` and `?motionSpeed=120` set the settings.
+To look at the page in a browser, serve `dist/lively/` from a local web server and open `index.html`. `?at=2026-01-15T17:50` shows another moment, and `?fillMode=1`, `?hemisphere=south`, `?animate=0` and `?motionSpeed=120` set the settings.
 
 ## License
 

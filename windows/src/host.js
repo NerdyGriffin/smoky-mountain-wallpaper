@@ -12,11 +12,11 @@
   const stage = document.getElementById('stage')
 
   // The same settings as the Plasma wallpaper, with the same defaults.
-  const settings = { fillMode: 0, southern: false, animate: true, motionSpeed: 30 }
+  const settings = { fillMode: 0, hemisphere: 'north', animate: true, motionSpeed: 30 }
 
   // For looking at another moment in a plain browser: ?at= takes a time in
   // milliseconds or a date such as 2026-01-15T17:50, and the clock runs on from it.
-  // ?fillMode=, ?southern=, ?animate= and ?motionSpeed= set the settings.
+  // ?fillMode=, ?hemisphere=, ?animate= and ?motionSpeed= set the settings.
   const query = new URLSearchParams(location.search)
   let offset = 0
   if (query.has('at')) {
@@ -58,7 +58,7 @@
 
   function make() {
     // Colors are written onto each shape, as for Plasma: both hosts draw one picture.
-    const options = { hemisphere: settings.southern ? 'south' : 'north', styles: 'inline' }
+    const options = { hemisphere: settings.hemisphere, styles: 'inline' }
     if (settings.animate) {
       options.motionSpeed = settings.motionSpeed
     }
@@ -282,7 +282,10 @@
       value = Number(value) === 1 ? 1 : 0
     } else if (name === 'motionSpeed') {
       value = Math.min(240, Math.max(1, Math.round(Number(value)) || 1))
-    } else if (name === 'southern' || name === 'animate') {
+    } else if (name === 'hemisphere') {
+      // by name, or by its place in a list of north and south
+      value = value === 'south' || Number(value) === 1 ? 'south' : 'north'
+    } else if (name === 'animate') {
       value = value === true || value === 'true' || value === 1 || value === '1'
     } else {
       return

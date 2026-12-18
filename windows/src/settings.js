@@ -14,7 +14,7 @@ function livelyPropertyListener(name, value) {
 // small letters.
 window.wallpaperPropertyListener = {
   applyUserProperties: function (properties) {
-    const names = { fillmode: 'fillMode', southern: 'southern', animate: 'animate', motionspeed: 'motionSpeed' }
+    const names = { fillmode: 'fillMode', hemisphere: 'hemisphere', animate: 'animate', motionspeed: 'motionSpeed' }
     for (const key in names) {
       if (properties[key]) {
         window.SmokyMountain.apply(names[key], properties[key].value)

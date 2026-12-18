@@ -14,11 +14,15 @@
           { "label": "Fit the whole picture", "value": "1" }
         ]
       },
-      "southern": {
+      "hemisphere": {
         "order": 101,
-        "text": "Southern hemisphere",
-        "type": "bool",
-        "value": false
+        "text": "Hemisphere",
+        "type": "combo",
+        "value": "north",
+        "options": [
+          { "label": "North", "value": "north" },
+          { "label": "South", "value": "south" }
+        ]
       },
       "animate": {
         "order": 102,
