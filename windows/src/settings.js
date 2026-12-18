@@ -21,4 +21,10 @@ window.wallpaperPropertyListener = {
       }
     }
   },
+  // Its own settings, of which the host keeps to the limit on frames a second.
+  applyGeneralProperties: function (properties) {
+    if (properties.fps) {
+      window.SmokyMountain.limit(properties.fps)
+    }
+  },
 }

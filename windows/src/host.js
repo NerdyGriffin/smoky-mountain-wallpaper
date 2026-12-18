@@ -45,6 +45,17 @@
   let timer = 0
   let running = false
 
+  // The most frames a second the layers are placed on, or 0 for every frame of the
+  // screen. Wallpaper Engine sets it from its own setting.
+  let fps = 0
+  let placedAt = 0
+
+  // Canvases that are no longer layers of the picture, left on show until every new
+  // layer's image is ready, and how many of those images are still awaited.
+  let leaving = []
+  let awaited = 0
+  let round = 0
+
   function make() {
     // Colors are written onto each shape, as for Plasma: both hosts draw one picture.
     const options = { hemisphere: settings.southern ? 'south' : 'north', styles: 'inline' }
@@ -62,10 +73,11 @@
     if (!mine) {
       return
     }
+    // Every layer is drawn again, but stays on show as it was until its new image
+    // is ready, so the picture never goes blank.
     for (const sprite of sprites.values()) {
-      sprite.canvas.remove()
+      sprite.key = ''
     }
-    sprites.clear()
     make()
     refresh()
   }
@@ -100,9 +112,17 @@
   }
 
   // Puts a stack of layers on show, back to front. A layer's image is made again
-  // only when its key changes.
+  // only when its key changes. A layer that has left the stack stays on show until
+  // the images of this stack are all ready, then goes.
   function show(stack) {
     const seen = new Set()
+    const turn = ++round
+    awaited = 0
+    function ready() {
+      if (turn === round && --awaited === 0) {
+        clear()
+      }
+    }
     for (let i = 0; i < stack.length; i++) {
       const layer = stack[i]
       let sprite = sprites.get(layer.id)
@@ -116,15 +136,26 @@
       sprite.record = layer
       if (sprite.key !== layer.key) {
         sprite.key = layer.key
-        load(sprite, layer)
+        awaited++
+        load(sprite, layer, ready)
       }
     }
     for (const [id, sprite] of sprites) {
       if (!seen.has(id)) {
-        sprite.canvas.remove()
+        leaving.push(sprite.canvas)
         sprites.delete(id)
       }
     }
+    if (awaited === 0) {
+      clear()
+    }
+  }
+
+  function clear() {
+    for (const canvas of leaving) {
+      canvas.remove()
+    }
+    leaving = []
   }
 
   // Draws a layer's picture onto its canvas at the picture's own size, a pixel to a
@@ -132,11 +163,13 @@
   // changes in one go, so the layer never blinks. A repeating layer is drawn once
   // more than fits across or down: it starts one copy before the picture's edge and
   // runs past the other.
-  function load(sprite, layer) {
+  function load(sprite, layer, done) {
     const mark = ++sprite.load
     const image = new Image()
+    image.onerror = done
     image.onload = function () {
       if (mark !== sprite.load || !sprite.canvas.isConnected) {
+        done()
         return
       }
       const w = layer.width
@@ -157,6 +190,7 @@
       sprite.placed = ''
       sprite.opacity = -1
       put(sprite, clock())
+      done()
     }
     image.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(layer.svg)
   }
@@ -196,14 +230,24 @@
     }
   }
 
-  // Animating, every layer is placed again on every frame of the screen.
-  function loop() {
+  // Animating, every layer is placed again on every frame of the screen, or on as
+  // many a second as `fps` allows. A frame that is skipped costs nothing, and one
+  // that is drawn is placed by the clock as it then stands.
+  function loop(time) {
     if (!settings.animate) {
       running = false
       return
     }
-    step()
+    if (fps <= 0 || time - placedAt >= 1000 / fps - 1) {
+      placedAt = time
+      step()
+    }
     requestAnimationFrame(loop)
+  }
+
+  function limit(frames) {
+    frames = Number(frames)
+    fps = frames > 0 ? frames : 0
   }
 
   function run() {
@@ -274,5 +318,5 @@
   refresh()
   run()
 
-  window.SmokyMountain = { apply: apply, settings: settings, get seed() { return seed } }
+  window.SmokyMountain = { apply: apply, limit: limit, settings: settings, get seed() { return seed } }
 })()
