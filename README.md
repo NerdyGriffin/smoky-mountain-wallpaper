@@ -53,7 +53,7 @@ Both apps pause the wallpaper by their own rules, such as when a game is full sc
 Every host offers the same four, in the wallpaper's own settings (Plasma's wallpaper settings, Lively's **Customise**, Wallpaper Engine's properties panel):
 
 - **Positioning**: crop the picture to fill the screen (the default), or fit the whole picture. The picture is 32:9, so a narrower screen crops its sides.
-- **Motion**: untick **Animate the scene** for a still picture that changes once a minute. **Speed** sets how fast things drift and fall when animated: 1 is the scene's own pace, a cloud moving one picture-pixel a minute; the default is 30.
+- **Motion**: untick **Animate the scene** for a still picture that changes once a minute. **Steps per minute** sets how fast things drift and fall when animated, from 1 to 240. Everything that moves does so in steps, one picture-pixel at a time for a cloud: 1 is the scene's own pace, one step a minute, and the default is 30, a step every two seconds.
 - **Hemisphere**: **North** (the default) or **South**, which shifts the seasons by half a year and lights the moon from the other side.
 
 ## How it is put together

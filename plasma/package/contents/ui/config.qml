@@ -38,7 +38,7 @@ Kirigami.FormLayout {
 
     QQC2.SpinBox {
         id: speed
-        Kirigami.FormData.label: "Speed:"
+        Kirigami.FormData.label: "Steps per minute:"
         enabled: animate.checked
         from: 1
         to: 240
