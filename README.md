@@ -1,8 +1,13 @@
-# Smoky Mountain wallpaper for KDE Plasma
+# Smoky Mountain wallpaper
 
-A cozy pixel-art Tennessee mountain forest as a Plasma 6 wallpaper: layered blue ridges, pines and broadleaf trees, mist, and a little cabin with smoke from its chimney. The sky follows the clock.
+A cozy pixel-art Tennessee mountain forest as a live desktop wallpaper: layered blue ridges, pines and broadleaf trees, mist, and a little cabin with smoke from its chimney. The sky follows the clock.
 
-This is a port of [smoky-mountain-backdrop](https://github.com/NerdyGriffin/claude-plugins/tree/main/plugins/smoky-mountain-backdrop), a backdrop for the Claude app. See its README for pictures and a full description of the scene.
+It runs on:
+
+- **Linux**, as a KDE Plasma 6 wallpaper.
+- **Windows**, in [Lively Wallpaper](https://www.rocksdanister.com/lively/) (free) or [Wallpaper Engine](https://www.wallpaperengine.io/).
+
+This is a port of [smoky-mountain-backdrop](https://github.com/NerdyGriffin/claude-plugins/tree/main/plugins/smoky-mountain-backdrop), a backdrop for the Claude app. All of them show the same [scene](https://github.com/NerdyGriffin/smoky-mountain-scene); see its README for pictures and a full description.
 
 ## What it does
 
@@ -10,12 +15,14 @@ This is a port of [smoky-mountain-backdrop](https://github.com/NerdyGriffin/clau
 - The sky, ridges and clouds blend from night through twilight, sunrise and golden hour to full day, and back in the evening. Stars, fireflies and the cabin's lamp fade in as it gets dark.
 - The land follows the calendar: blossom in spring, deep green in summer, red and gold in autumn, snow in winter.
 - Clouds, mist, snow, leaves, smoke, twinkling stars and fireflies all move on one beat, a whole picture-pixel at a time, checked on every frame of the screen. The picture is a stack of up to sixty small layers that the graphics card moves about, and each layer is drawn again at most once a minute. With animation off, it is one still picture redrawn once a minute, on the minute.
-- Clouds, stars and fireflies land in new places each time Plasma starts.
+- Clouds, stars and fireflies land in new places each time the wallpaper starts.
 
-## Install
+## Install on KDE Plasma
 
 ```bash
-./install.sh
+git clone --recurse-submodules https://github.com/NerdyGriffin/smoky-mountain-wallpaper
+cd smoky-mountain-wallpaper
+./plasma/install.sh
 ```
 
 Then right-click the desktop, choose **Desktop and Wallpaper**, and pick **Smoky Mountain** as the wallpaper type.
@@ -32,7 +39,18 @@ To remove it:
 kpackagetool6 --type Plasma/Wallpaper --remove net.nerdygriffin.smokymountain
 ```
 
+## Install on Windows
+
+Download a zip from the [latest release](https://github.com/NerdyGriffin/smoky-mountain-wallpaper/releases/latest), or [build both yourself](#building-the-windows-wallpapers).
+
+- **Lively Wallpaper**: drag `smoky-mountain-lively-<version>.zip` onto the Lively window, or choose **Add Wallpaper** and open it.
+- **Wallpaper Engine**: unzip `smoky-mountain-wallpaper-engine-<version>.zip` into a new folder under `wallpaper_engine\projects\myprojects` in your Steam library, then restart Wallpaper Engine. It shows up among your installed wallpapers.
+
+Both apps pause the wallpaper by their own rules, such as when a game is full screen.
+
 ## Settings
+
+Every host offers the same four, in the wallpaper's own settings (Plasma's wallpaper settings, Lively's **Customise**, Wallpaper Engine's properties panel):
 
 - **Positioning**: crop the picture to fill the screen (the default), or fit the whole picture. The picture is 32:9, so a narrower screen crops its sides.
 - **Motion**: untick **Animate the scene** for a still picture that changes once a minute. **Speed** sets how fast things drift and fall when animated: 1 is the scene's own pace, a cloud moving one picture-pixel a minute; the default is 30.
@@ -40,8 +58,19 @@ kpackagetool6 --type Plasma/Wallpaper --remove net.nerdygriffin.smokymountain
 
 ## How it is put together
 
-- `package/contents/ui/scene` is the shared scene, a git submodule of [smoky-mountain-scene](https://github.com/NerdyGriffin/smoky-mountain-scene). Clone with `--recurse-submodules`, or let `./install.sh` fetch it. Dependabot opens a pull request for each new commit on its `main`; try that branch with `./install.sh` before merging. Do not edit the scene here: anything the wallpaper needs goes into the scene as an option.
-- `package/contents/ui/main.qml` asks the scene for the picture and shows it: as layers once a minute when animating (`layers()`), placing each on every frame with the scene's `place()`, or as one whole picture each minute when still (`frame()`). The picture is 534×150 (32:9); a narrower screen shows its middle.
+- `scene/` is the shared scene, a git submodule of [smoky-mountain-scene](https://github.com/NerdyGriffin/smoky-mountain-scene). Clone with `--recurse-submodules`, or run `git submodule update --init`. Dependabot opens a pull request for each new commit on its `main`; try that branch on each host before merging. Do not edit the scene here: anything a host needs goes into the scene as an option.
+- `plasma/` is the Plasma host. `plasma/package/contents/ui/main.qml` asks the scene for the picture and shows it: as layers once a minute when animating (`layers()`), placing each on every frame with the scene's `place()`, or as one whole picture each minute when still (`frame()`). `plasma/install.sh` copies the scene into the package before installing it.
+- `windows/` is the Windows host, a web page for both apps. `windows/src/host.js` does what `main.qml` does, a function for a function, drawing each layer onto a small canvas; `windows/src/settings.js` passes each app's settings on to it. `windows/lively/` and `windows/wallpaper-engine/` hold what each app needs to know about the wallpaper and its settings.
+
+### Building the Windows wallpapers
+
+```powershell
+pwsh windows/build.ps1
+```
+
+This needs only PowerShell. It makes `dist/lively/` and `dist/wallpaper-engine/`, and a zip of each. The apps open the page from a file, where a browser loads no modules, so the build turns the scene's `scene.mjs` into a plain script, `scene.js`. Pushing a tag such as `v0.11.0` builds both zips and attaches them to a release.
+
+To look at the page in a browser, serve `dist/lively/` from a local web server and open `index.html`. `?at=2026-01-15T17:50` shows another moment, and `?fillMode=1`, `?southern=1`, `?animate=0` and `?motionSpeed=120` set the settings.
 
 ## License
 

@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.0.0.0",
+  "Title": "Smoky Mountain",
+  "Thumbnail": "preview.png",
+  "Preview": null,
+  "Desc": "A cozy pixel-art Tennessee mountain forest whose sky follows the clock, with the real moon phase and the four seasons",
+  "Author": "NerdyGriffin",
+  "License": "MIT",
+  "Contact": "https://github.com/NerdyGriffin/smoky-mountain-wallpaper",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": null,
+  "IsAbsolutePath": false
+}
