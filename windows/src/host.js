@@ -164,10 +164,13 @@
     sprite.pending = true
     const image = new Image()
     image.onerror = function () {
-      // a later load of this layer, if there is one, is the one awaited
+      // An image that will not load leaves the layer as it was, still awaited, so
+      // what is on show stays, the layers that have left included. Forgetting its
+      // key has it tried again the next time the stack is put on show: each
+      // minute, or sooner if a setting changes or the page comes back into view.
+      // A later load of this layer, if there is one, is the one awaited instead.
       if (mark === sprite.load) {
-        sprite.pending = false
-        settle()
+        sprite.key = ''
       }
     }
     image.onload = function () {
