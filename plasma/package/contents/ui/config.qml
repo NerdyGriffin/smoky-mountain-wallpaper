@@ -12,7 +12,7 @@ Kirigami.FormLayout {
 
     property alias formLayout: root
     property int cfg_FillMode
-    property alias cfg_SouthernSeasons: southern.checked
+    property bool cfg_SouthernSeasons
     property alias cfg_Animate: animate.checked
     property alias cfg_MotionSpeed: speed.value
 
@@ -23,10 +23,11 @@ Kirigami.FormLayout {
         onActivated: index => root.cfg_FillMode = index
     }
 
-    QQC2.CheckBox {
-        id: southern
-        Kirigami.FormData.label: "Seasons and moon:"
-        text: "Southern hemisphere"
+    QQC2.ComboBox {
+        Kirigami.FormData.label: "Hemisphere:"
+        model: ["North", "South"]
+        currentIndex: root.cfg_SouthernSeasons ? 1 : 0
+        onActivated: index => root.cfg_SouthernSeasons = index === 1
     }
 
     QQC2.CheckBox {
@@ -37,7 +38,7 @@ Kirigami.FormLayout {
 
     QQC2.SpinBox {
         id: speed
-        Kirigami.FormData.label: "Speed:"
+        Kirigami.FormData.label: "Steps per minute:"
         enabled: animate.checked
         from: 1
         to: 240

@@ -1,0 +1,27 @@
+{
+  "fillMode": {
+    "type": "dropdown",
+    "value": 0,
+    "items": ["Crop to fill the screen", "Fit the whole picture"],
+    "text": "Positioning"
+  },
+  "hemisphere": {
+    "type": "dropdown",
+    "value": 0,
+    "items": ["North", "South"],
+    "text": "Hemisphere"
+  },
+  "animate": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Animate the scene"
+  },
+  "motionSpeed": {
+    "type": "slider",
+    "value": 30,
+    "min": 1,
+    "max": 240,
+    "step": 1,
+    "text": "Steps per minute"
+  }
+}

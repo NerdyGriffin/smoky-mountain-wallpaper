@@ -1,0 +1,47 @@
+{
+  "contentrating": "Everyone",
+  "description": "A cozy pixel-art Tennessee mountain forest whose sky follows the clock, with the real moon phase and the four seasons",
+  "file": "index.html",
+  "general": {
+    "properties": {
+      "fillmode": {
+        "order": 100,
+        "text": "Positioning",
+        "type": "combo",
+        "value": "0",
+        "options": [
+          { "label": "Crop to fill the screen", "value": "0" },
+          { "label": "Fit the whole picture", "value": "1" }
+        ]
+      },
+      "hemisphere": {
+        "order": 101,
+        "text": "Hemisphere",
+        "type": "combo",
+        "value": "north",
+        "options": [
+          { "label": "North", "value": "north" },
+          { "label": "South", "value": "south" }
+        ]
+      },
+      "animate": {
+        "order": 102,
+        "text": "Animate the scene",
+        "type": "bool",
+        "value": true
+      },
+      "motionspeed": {
+        "order": 103,
+        "text": "Steps per minute",
+        "type": "slider",
+        "min": 1,
+        "max": 240,
+        "value": 30
+      }
+    }
+  },
+  "preview": "preview.png",
+  "tags": ["Pixel art"],
+  "title": "Smoky Mountain",
+  "type": "web"
+}
