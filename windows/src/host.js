@@ -51,10 +51,8 @@
   let placedAt = 0
 
   // Canvases that are no longer layers of the picture, left on show until every new
-  // layer's image is ready, and how many of those images are still awaited.
+  // layer's image is ready.
   let leaving = []
-  let awaited = 0
-  let round = 0
 
   function make() {
     // Colors are written onto each shape, as for Plasma: both hosts draw one picture.
@@ -116,18 +114,11 @@
   // the images of this stack are all ready, then goes.
   function show(stack) {
     const seen = new Set()
-    const turn = ++round
-    awaited = 0
-    function ready() {
-      if (turn === round && --awaited === 0) {
-        clear()
-      }
-    }
     for (let i = 0; i < stack.length; i++) {
       const layer = stack[i]
       let sprite = sprites.get(layer.id)
       if (!sprite) {
-        sprite = { canvas: document.createElement('canvas'), key: '', record: null, load: 0, ready: false, placed: '', opacity: -1 }
+        sprite = { canvas: document.createElement('canvas'), key: '', record: null, load: 0, pending: false, ready: false, placed: '', opacity: -1 }
         stage.appendChild(sprite.canvas)
         sprites.set(layer.id, sprite)
       }
@@ -136,8 +127,7 @@
       sprite.record = layer
       if (sprite.key !== layer.key) {
         sprite.key = layer.key
-        awaited++
-        load(sprite, layer, ready)
+        load(sprite, layer)
       }
     }
     for (const [id, sprite] of sprites) {
@@ -146,12 +136,18 @@
         sprites.delete(id)
       }
     }
-    if (awaited === 0) {
-      clear()
-    }
+    settle()
   }
 
-  function clear() {
+  // Takes away the canvases that have left the picture, once no layer of it is
+  // still waiting for its image. A layer may have been waiting since before the
+  // stack was last put on show.
+  function settle() {
+    for (const sprite of sprites.values()) {
+      if (sprite.pending) {
+        return
+      }
+    }
     for (const canvas of leaving) {
       canvas.remove()
     }
@@ -163,13 +159,19 @@
   // changes in one go, so the layer never blinks. A repeating layer is drawn once
   // more than fits across or down: it starts one copy before the picture's edge and
   // runs past the other.
-  function load(sprite, layer, done) {
+  function load(sprite, layer) {
     const mark = ++sprite.load
+    sprite.pending = true
     const image = new Image()
-    image.onerror = done
+    image.onerror = function () {
+      // a later load of this layer, if there is one, is the one awaited
+      if (mark === sprite.load) {
+        sprite.pending = false
+        settle()
+      }
+    }
     image.onload = function () {
       if (mark !== sprite.load || !sprite.canvas.isConnected) {
-        done()
         return
       }
       const w = layer.width
@@ -190,7 +192,8 @@
       sprite.placed = ''
       sprite.opacity = -1
       put(sprite, clock())
-      done()
+      sprite.pending = false
+      settle()
     }
     image.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(layer.svg)
   }
