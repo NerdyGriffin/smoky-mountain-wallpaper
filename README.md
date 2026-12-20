@@ -33,7 +33,25 @@ After updating an installed copy, restart the Plasma shell so it loads the new f
 systemctl --user restart plasma-plasmashell.service
 ```
 
-To remove it:
+### On the login screen
+
+The login screen of Plasma Login Manager (not SDDM) can show it too:
+
+```bash
+./plasma/install.sh --login
+```
+
+This asks for `sudo`. The login screen runs as its own user and cannot read your home folder, so it gets its own copy in `/usr/local/share/plasma/wallpapers/`, and `/etc/plasmalogin.conf.d/10-smoky-mountain.conf` selects it. It shows from the next log out, with the default settings. Run the command again after an update, since this copy is separate from yours. To go back to the stock login background:
+
+```bash
+sudo rm -r /usr/local/share/plasma/wallpapers/net.nerdygriffin.smokymountain /etc/plasmalogin.conf.d/10-smoky-mountain.conf
+```
+
+The Login Screen page of System Settings does not list it, because it only offers Plasma's own wallpaper types. Saving a different wallpaper type there overrides this one.
+
+### Removing it
+
+To remove it from your desktop:
 
 ```bash
 kpackagetool6 --type Plasma/Wallpaper --remove net.nerdygriffin.smokymountain
