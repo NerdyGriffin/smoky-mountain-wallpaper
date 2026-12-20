@@ -1,0 +1,4 @@
+# Built Windows wallpapers (windows/build.ps1)
+/dist/
+# The copy of the scene that plasma/install.sh puts in the package
+/plasma/package/contents/ui/scene/

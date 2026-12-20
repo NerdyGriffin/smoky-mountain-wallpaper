@@ -1,14 +1,17 @@
 #!/bin/sh
 # Install or upgrade the wallpaper.
 #
-#   ./install.sh           for the current user, under ~/.local/share/plasma/wallpapers/
-#   ./install.sh --login   for the login screen (Plasma Login Manager); asks for sudo
+#   ./plasma/install.sh           for the current user, under ~/.local/share/plasma/wallpapers/
+#   ./plasma/install.sh --login   for the login screen (Plasma Login Manager); asks for sudo
 set -e
 cd "$(dirname "$0")"
 id=net.nerdygriffin.smokymountain
 
-# The scene is a submodule: fetch the version this commit names.
-git submodule update --init
+# The scene is a submodule at the top of the repository, shared by every host: fetch
+# the version this commit names, and put a copy where the package imports it from.
+git -C .. submodule update --init
+mkdir -p package/contents/ui/scene
+cp ../scene/scene.mjs package/contents/ui/scene/
 
 if [ "$1" = "--login" ]; then
     # The login screen runs as its own user and cannot read a home folder, so it
@@ -19,7 +22,7 @@ if [ "$1" = "--login" ]; then
     sudo rm -rf "$dest"
     sudo mkdir -p "$dest"
     sudo cp -r package/. "$dest"
-    # Leave out the scene's hidden files (.git, .github), as kpackagetool6 does.
+    # Leave out any hidden files, as kpackagetool6 does.
     sudo find "$dest" -mindepth 1 -name '.*' -prune -exec rm -rf {} +
     sudo chmod -R u=rwX,go=rX "$dest"
     if [ ! -e "$conf" ]; then
