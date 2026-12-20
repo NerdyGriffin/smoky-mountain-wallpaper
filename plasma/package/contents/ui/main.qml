@@ -27,6 +27,11 @@ WallpaperItem {
     // The layers on show, by the scene's name for each.
     property var sprites: ({})
 
+    // Whether pictures are refused here. The lock screen lets a wallpaper load pictures
+    // only from files, and these are made in memory. Once one is refused, every layer
+    // is painted on a canvas instead.
+    property bool blocked: false
+
     // The clock the moving layers are placed by, set on every frame while animating.
     property real now: Date.now()
 
@@ -114,6 +119,58 @@ WallpaperItem {
             if (!seen[id]) {
                 sprites[id].destroy()
                 delete sprites[id]
+            }
+        }
+    }
+
+    // Paints one of the scene's pictures on a canvas, for where pictures are refused.
+    // The scene draws with few kinds of shape: paths and rectangles of one color, in
+    // groups, each of which may be faded or moved.
+    function paint(ctx, svg) {
+        const tags = /<(\/?)([a-z]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g
+        const pairs = /([\w:-]+)="([^"]*)"/g
+        const moved = /translate\(\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?\s*\)/
+        for (let tag = tags.exec(svg); tag; tag = tags.exec(svg)) {
+            const name = tag[2]
+            const holds = name === "svg" || name === "g"
+            if (tag[1]) {
+                if (holds) {
+                    ctx.restore()
+                }
+                continue
+            }
+            if (name === "style") {
+                continue
+            }
+            const attrs = {}
+            pairs.lastIndex = 0
+            for (let pair = pairs.exec(tag[3]); pair; pair = pairs.exec(tag[3])) {
+                attrs[pair[1]] = pair[2]
+            }
+
+            ctx.save()
+            if (attrs.opacity !== undefined) {
+                ctx.globalAlpha = ctx.globalAlpha * Number(attrs.opacity)
+            }
+            const move = attrs.transform ? moved.exec(attrs.transform) : null
+            if (move) {
+                ctx.translate(Number(move[1]), Number(move[2] || 0))
+            }
+            if (name === "svg") {
+                const box = (attrs.viewBox || "0 0").split(/[\s,]+/)
+                ctx.translate(-Number(box[0]), -Number(box[1]))
+            } else if (name === "path") {
+                ctx.fillStyle = attrs.fill || "#000000"
+                ctx.path = attrs.d
+                ctx.fill()
+            } else if (name === "rect") {
+                ctx.fillStyle = attrs.fill || "#000000"
+                ctx.fillRect(Number(attrs.x || 0), Number(attrs.y || 0), Number(attrs.width), Number(attrs.height))
+            } else if (!holds) {
+                console.warn("Smoky Mountain: a shape the canvas cannot paint:", name)
+            }
+            if (!holds || tag[4]) {
+                ctx.restore()
             }
         }
     }
@@ -212,7 +269,15 @@ WallpaperItem {
             property int front: 0
             property int loading: -1
 
+            // The picture as the scene wrote it, kept for the canvas.
+            property string svg: ""
+
             function load(svg) {
+                sprite.svg = svg
+                if (root.blocked) {
+                    canvas.requestPaint()
+                    return
+                }
                 loading = 1 - front
                 const image = loading === 0 ? first : second
                 image.source = "data:image/svg+xml;utf8," + encodeURIComponent(svg)
@@ -227,14 +292,62 @@ WallpaperItem {
 
             Picture {
                 id: first
-                visible: sprite.front === 0
-                onStatusChanged: if (status === Image.Ready) sprite.ready(0)
+                visible: !root.blocked && sprite.front === 0
+                onStatusChanged: {
+                    if (status === Image.Error) {
+                        root.blocked = true
+                    } else if (status === Image.Ready) {
+                        sprite.ready(0)
+                    }
+                }
             }
 
             Picture {
                 id: second
-                visible: sprite.front === 1
-                onStatusChanged: if (status === Image.Ready) sprite.ready(1)
+                visible: !root.blocked && sprite.front === 1
+                onStatusChanged: {
+                    if (status === Image.Error) {
+                        root.blocked = true
+                    } else if (status === Image.Ready) {
+                        sprite.ready(1)
+                    }
+                }
+            }
+
+            // The same picture painted shape by shape, where pictures are refused. A
+            // repeating layer is painted once for each copy. What is painted stays on
+            // show until the next painting is done, so this does not blink either.
+            Canvas {
+                id: canvas
+                anchors.fill: parent
+                visible: root.blocked
+                smooth: false
+                antialiasing: false
+                renderStrategy: Canvas.Immediate
+
+                onVisibleChanged: requestPaint()
+                onAvailableChanged: requestPaint()
+                onCanvasSizeChanged: requestPaint()
+
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.clearRect(0, 0, width, height)
+                    if (!root.blocked || !sprite.svg) {
+                        return
+                    }
+                    for (let top = 0; top < height; top += sprite.unitsHigh) {
+                        for (let left = 0; left < width; left += sprite.unitsWide) {
+                            ctx.save()
+                            ctx.beginPath()
+                            ctx.rect(left, top, sprite.unitsWide, sprite.unitsHigh)
+                            ctx.clip()
+                            ctx.translate(left, top)
+                            root.paint(ctx, sprite.svg)
+                            ctx.restore()
+                        }
+                    }
+                }
             }
         }
     }

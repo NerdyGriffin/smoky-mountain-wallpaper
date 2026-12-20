@@ -33,6 +33,14 @@ After updating an installed copy, restart the Plasma shell so it loads the new f
 systemctl --user restart plasma-plasmashell.service
 ```
 
+### On the lock screen
+
+```bash
+./plasma/install.sh --lock-screen
+```
+
+This installs it for you and sets it as the lock screen's wallpaper. You can also pick **Smoky Mountain** yourself under **Screen Locking**, **Configure Appearance** in System Settings, which is where its settings for the lock screen are.
+
 ### On the login screen
 
 The login screen of Plasma Login Manager (not SDDM) can show it too:
@@ -41,13 +49,17 @@ The login screen of Plasma Login Manager (not SDDM) can show it too:
 ./plasma/install.sh --login
 ```
 
-This asks for `sudo`. The login screen runs as its own user and cannot read your home folder, so it gets its own copy in `/usr/local/share/plasma/wallpapers/`, and `/etc/plasmalogin.conf.d/10-smoky-mountain.conf` selects it. It shows from the next log out, with the default settings. Run the command again after an update, since this copy is separate from yours. To go back to the stock login background:
+This asks for `sudo`. The login screen runs as its own user and cannot read your home folder, so it gets its own copy in `/usr/local/share/plasma/wallpapers/`, and the `WallpaperPluginId` setting in `/etc/plasmalogin.conf` selects it. It shows from the next log out. Run the command again after an update, since this copy is separate from yours. To go back to the login background you had before:
 
 ```bash
-sudo rm -r /usr/local/share/plasma/wallpapers/net.nerdygriffin.smokymountain /etc/plasmalogin.conf.d/10-smoky-mountain.conf
+sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --key WallpaperPluginId --delete
 ```
 
-The Login Screen page of System Settings does not list it, because it only offers Plasma's own wallpaper types. Saving a different wallpaper type there overrides this one.
+```bash
+sudo rm -r /usr/local/share/plasma/wallpapers/net.nerdygriffin.smokymountain
+```
+
+The Login Screen page of System Settings shows an empty **Wallpaper type**, because it only lists Plasma's own wallpaper types. The wallpaper's settings still appear below it. Choosing another type there and applying it replaces this one; run `./plasma/install.sh --login` again to get it back.
 
 ### Removing it
 
@@ -77,7 +89,7 @@ Every host offers the same four, in the wallpaper's own settings (Plasma's wallp
 ## How it is put together
 
 - `scene/` is the shared scene, a git submodule of [smoky-mountain-scene](https://github.com/NerdyGriffin/smoky-mountain-scene). Clone with `--recurse-submodules`, or run `git submodule update --init`. Dependabot opens a pull request for each new commit on its `main`; try that branch on each host before merging. Do not edit the scene here: anything a host needs goes into the scene as an option.
-- `plasma/` is the Plasma host. `plasma/package/contents/ui/main.qml` asks the scene for the picture and shows it: as layers once a minute when animating (`layers()`), placing each on every frame with the scene's `place()`, or as one whole picture each minute when still (`frame()`). `plasma/install.sh` copies the scene into the package before installing it.
+- `plasma/` is the Plasma host. `plasma/package/contents/ui/main.qml` asks the scene for the picture and shows it: as layers once a minute when animating (`layers()`), placing each on every frame with the scene's `place()`, or as one whole picture each minute when still (`frame()`). `plasma/install.sh` copies the scene into the package before installing it. The lock screen lets a wallpaper load pictures only from files, and these are made in memory, so there the same layers are painted shape by shape on a canvas instead.
 - `windows/` is the Windows host, a web page for both apps. `windows/src/host.js` does what `main.qml` does, a function for a function, drawing each layer onto a small canvas; `windows/src/settings.js` passes each app's settings on to it. `windows/lively/` and `windows/wallpaper-engine/` hold what each app needs to know about the wallpaper and its settings.
 
 ### Building the Windows wallpapers
